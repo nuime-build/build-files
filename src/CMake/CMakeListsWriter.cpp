@@ -69,11 +69,18 @@ void CMakeListsWriter::writeCMakeMinimumRequiredCommand(const std::string& versi
     m_output_file.writeLine(")");
 }
 
-void CMakeListsWriter::writeProjectCommand(const std::string& project_name)
+void CMakeListsWriter::writeProjectCommand(const std::string& project_name,
+    const std::vector<std::string>& languages)
 {
     m_output_file.write("project(");
     m_output_file.write(project_name);
-    m_output_file.writeLine(" LANGUAGES CXX)");
+    m_output_file.write(" LANGUAGES");
+    for (const std::string& language : languages)
+    {
+        m_output_file.write(" ");
+        m_output_file.write(language);
+    }
+    m_output_file.writeLine(")");
 }
 
 void CMakeListsWriter::writeSetCommand(const std::string& variable_name, const std::vector<std::string>& values)
