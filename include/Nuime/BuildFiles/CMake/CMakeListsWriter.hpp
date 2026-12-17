@@ -24,7 +24,7 @@ namespace Nuime
         void writeAddLibraryCommand(const std::string& library_name, const std::vector<std::string>& source_files);
         void writeBlankLine();
         void writeCMakeMinimumRequiredCommand(const std::string& version);
-        void writeProjectCommand(const std::string& project_name);
+        void writeProjectCommand(const std::string& project_name, const std::vector<std::string>& languages);
         void writeSetCommand(const std::string& variable_name, const std::vector<std::string>& values);
         void writeSetTargetPropertiesCommand(const std::string& target_name, const std::string& property_name,
             const std::string& value);
