@@ -19,6 +19,7 @@ namespace Nuime
         static const char* const k_cpp_system_include_directories;
         static const char* const k_cpp_user_include_directories;
         static const char* const k_executable;
+        static const char* const k_nasm_source;
         static const char* const k_static_library;
     };
 }

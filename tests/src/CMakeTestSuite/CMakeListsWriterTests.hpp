@@ -15,6 +15,7 @@ private:
     static void ConstructorTest1(Ishiko::Test& test);
     static void WriteCMakeMinimumRequiredCommandTest1(Ishiko::Test& test);
     static void WriteProjectCommandTest1(Ishiko::Test& test);
+    static void WriteProjectCommandTest2(Ishiko::Test& test);
     static void WriteAddLibraryCommandTest1(Ishiko::Test& test);
     static void WriteAddLibraryCommandTest2(Ishiko::Test& test);
     static void WriteAddExecutableCommandTest1(Ishiko::Test& test);
