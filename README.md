@@ -12,8 +12,6 @@ A library to manipulate various kind of build files.
 
 ## Project Status
 
-[![nuime-build](https://circleci.com/gh/nuime-build/build-files.svg?style=shield)](https://circleci.com/gh/nuime-build/build-files)
-
 This project is in early development and not ready for public use yet.
 
 ## Usage
