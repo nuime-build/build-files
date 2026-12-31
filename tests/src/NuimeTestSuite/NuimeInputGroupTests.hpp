@@ -16,6 +16,7 @@ private:
     static void AddLabelTest1(Ishiko::Test& test);
     static void HasLabelTest1(Ishiko::Test& test);
     static void SetBaseTest1(Ishiko::Test& test);
+    static void AddConditionTest1(Ishiko::Test& test);
     static void AddInputTest1(Ishiko::Test& test);
     static void AddPropertyTest1(Ishiko::Test& test);
 };
