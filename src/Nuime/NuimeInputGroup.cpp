@@ -37,6 +37,16 @@ void NuimeInputGroup::setBase(const std::string& base)
     m_base = base;
 }
 
+const std::vector<NuimeCondition>& NuimeInputGroup::conditions() const
+{
+    return m_conditions;
+}
+
+void NuimeInputGroup::addCondition(const NuimeCondition& condition)
+{
+    m_conditions.push_back(condition);
+}
+
 const std::vector<NuimeInput>& NuimeInputGroup::inputs() const
 {
     return m_inputs;

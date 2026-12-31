@@ -13,4 +13,5 @@ const char* const WellKnownStrings::k_cpp_system_include_directories = "nuime:co
 const char* const WellKnownStrings::k_cpp_user_include_directories = "nuime:code:cpp-user-include-directories";
 const char* const WellKnownStrings::k_executable = "nuime:code:executable";
 const char* const WellKnownStrings::k_nasm_source = "nuime:code:nasm-source";
+const char* const WellKnownStrings::k_platform = "nuime:platform";
 const char* const WellKnownStrings::k_static_library = "nuime:code:static-library";

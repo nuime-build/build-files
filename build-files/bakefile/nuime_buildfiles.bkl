@@ -52,6 +52,7 @@ library nuime_buildfiles : IshikoUUIDs, IshikoTidyYAML, IshikoFileSystem, Ishiko
         ../../include/Nuime/BuildFiles/MSBuild/MSBuildFiltersFile.hpp
         ../../include/Nuime/BuildFiles/Nuime/NuimeBuildDependency.hpp
         ../../include/Nuime/BuildFiles/Nuime/NuimeBuildFile.hpp
+        ../../include/Nuime/BuildFiles/Nuime/NuimeCondition.hpp
         ../../include/Nuime/BuildFiles/Nuime/NuimeInput.hpp
         ../../include/Nuime/BuildFiles/Nuime/NuimeInputGroup.hpp
         ../../include/Nuime/BuildFiles/Nuime/NuimeLabel.hpp
@@ -79,6 +80,7 @@ library nuime_buildfiles : IshikoUUIDs, IshikoTidyYAML, IshikoFileSystem, Ishiko
         ../../src/MSBuild/MSBuildFiltersFile.cpp
         ../../src/Nuime/NuimeBuildDependency.cpp
         ../../src/Nuime/NuimeBuildFile.cpp
+        ../../src/Nuime/NuimeCondition.cpp
         ../../src/Nuime/NuimeInput.cpp
         ../../src/Nuime/NuimeInputGroup.cpp
         ../../src/Nuime/NuimeLabel.cpp
