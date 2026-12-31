@@ -1,0 +1,14 @@
+toolsets = vs2015;
+toolsets+=gnu vs2022;
+
+program HelloWorld
+{
+    includedirs += ../../include/Nuime/BuildFiles;
+    libs = fmt;
+    libs += yaml-cpp boost_filesystem;
+
+    sources
+    {
+        src/main.cpp
+    }
+}

@@ -15,9 +15,14 @@ namespace
         return (IsAlphaNum(c) || (c == '.') || (c == '/'));
     }
 
+    bool IsIdentifierChar(char c)
+    {
+        return (IsAlphaNum(c) || (c == '-') || (c == '_') || (c == '.'));
+    }
+
     bool IsWhitespace(char c)
     {
-        return ((c == ' ') || (c == '\r') || (c == '\n'));
+        return ((c == ' ') || (c == '\t') || (c == '\r') || (c == '\n'));
     }
 }
 
@@ -37,6 +42,11 @@ void Nuime::BakefilePushParser::Callbacks::onToolset(boost::string_view value)
 {
 }
 
+void Nuime::BakefilePushParser::Callbacks::onVariableAssignment(boost::string_view name, boost::string_view op,
+    boost::string_view value)
+{
+}
+
 Nuime::BakefilePushParser::BakefilePushParser(Callbacks& callbacks)
     : m_callbacks{callbacks}
 {
@@ -45,9 +55,16 @@ Nuime::BakefilePushParser::BakefilePushParser(Callbacks& callbacks)
 
 bool Nuime::BakefilePushParser::onData(boost::string_view data, bool eod)
 {
-    const char* previous = data.data();
-    const char* current = previous;
+    // A bad token in a non-final buffer must not be skipped on the next call.
+    auto fail = [this]()
+    {
+        m_parsing_mode_stack.back() = ParsingMode::error;
+        return false;
+    };
+
+    const char* current = data.data();
     const char* end = current + data.length();
+    boost::string_view token;
     while (current < end)
     {
         switch (m_parsing_mode_stack.back())
@@ -56,124 +73,137 @@ bool Nuime::BakefilePushParser::onData(boost::string_view data, bool eod)
             m_parsing_mode_stack.push_back(ParsingMode::whitespace);
             break;
 
-        case ParsingMode::filepath:
-            while (current < end)
+        case ParsingMode::assignment:
+            // The '=' can arrive in a later buffer than the '+'.
+            if (!m_append && (IsWhitespace(*current) || (*current == '+')))
             {
-                if (!IsFilePathChar(*current))
-                {
-                    break;
-                }
+                m_append = (*current == '+');
                 ++current;
+                break;
             }
-            if (current == end)
+            if (*current != '=')
             {
-                m_fragmented_data.append(previous, (current - previous));
+                return fail();
+            }
+            ++current;
+            if (m_variable == "toolsets")
+            {
+                m_parsing_mode_stack.back() = ParsingMode::toolsets_value;
+                m_parsing_mode_stack.push_back(ParsingMode::whitespace);
             }
             else
             {
-                if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::headers)
-                {
-                    m_callbacks.onHeader(boost::string_view(previous, (current - previous)));
-                    m_parsing_mode_stack.back() = ParsingMode::whitespace;
-                }
-                else if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::sources)
-                {
-                    m_callbacks.onSource(boost::string_view(previous, (current - previous)));
-                    m_parsing_mode_stack.back() = ParsingMode::whitespace;
-                }
-                else
-                {
-                    // TODO: error
-                }
+                m_parsing_mode_stack.back() = ParsingMode::assignment_value;
             }
             break;
 
-        case ParsingMode::toolsets:
-            while (current < end)
+        case ParsingMode::assignment_value:
+            if (!m_quote && (*current == ';'))
             {
-                if (*current == ';')
+                while (!m_fragmented_data.empty() && IsWhitespace(m_fragmented_data.back()))
                 {
-                    break;
+                    m_fragmented_data.pop_back();
                 }
-                ++current;
+                m_callbacks.onVariableAssignment(m_variable, m_append ? "+=" : "=", m_fragmented_data);
+                m_variable.clear();
+                m_fragmented_data.clear();
+                m_parsing_mode_stack.back() = ParsingMode::whitespace;
             }
-            if (current == end)
+            else if (!m_fragmented_data.empty() || !IsWhitespace(*current))
             {
-                // TODO
+                if (m_escaped)
+                {
+                    m_escaped = false;
+                }
+                else if (m_quote && (*current == '\\'))
+                {
+                    m_escaped = true;
+                }
+                else if (*current == m_quote)
+                {
+                    m_quote = 0;
+                }
+                else if (!m_quote && ((*current == '"') || (*current == '\'')))
+                {
+                    m_quote = *current;
+                }
+                m_fragmented_data.push_back(*current);
             }
-            else
+            ++current;
+            break;
+
+        case ParsingMode::filepath:
+            token = readToken(current, end, IsFilePathChar);
+            if (current != end)
             {
-                ++current;
-                m_parsing_mode_stack.pop_back();
+                if (token.empty())
+                {
+                    return fail();
+                }
+                if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::headers)
+                {
+                    m_callbacks.onHeader(token);
+                }
+                else
+                {
+                    m_callbacks.onSource(token);
+                }
+                m_fragmented_data.clear();
+                m_parsing_mode_stack.back() = ParsingMode::whitespace;
             }
             break;
 
         case ParsingMode::toolset:
-            while (current < end)
+            token = readToken(current, end, IsAlphaNum);
+            if (current != end)
             {
-                if (!IsAlphaNum(*current))
+                if (token.empty())
                 {
-                    break;
+                    return fail();
                 }
-                ++current;
-            }
-            if (current == end)
-            {
-                m_fragmented_data.append(previous, (current - previous));
-            }
-            else
-            {
-                m_callbacks.onToolset(boost::string_view(previous, (current - previous)));
+                m_callbacks.onToolset(token);
+                m_fragmented_data.clear();
                 m_parsing_mode_stack.back() = ParsingMode::whitespace;
             }
             break;
 
         case ParsingMode::identifier:
-            while (current < end)
+            token = readToken(current, end, IsIdentifierChar);
+            if (current != end)
             {
-                if (!IsAlphaNum(*current))
+                if (token.empty())
                 {
-                    break;
+                    return fail();
                 }
-                ++current;
-            }
-            if (current == end)
-            {
-                m_fragmented_data.append(previous, (current - previous));
-            }
-            else
-            {
-                if (tokenEquals(previous, current, "headers"))
+                if (token == "headers")
                 {
                     m_parsing_mode_stack.back() = ParsingMode::headers;
                     m_parsing_mode_stack.push_back(ParsingMode::whitespace);
                 }
-                else if (tokenEquals(previous, current, "program"))
+                else if (token == "program")
                 {
                     m_parsing_mode_stack.back() = ParsingMode::target;
                     m_parsing_mode_stack.push_back(ParsingMode::target_id);
                     m_parsing_mode_stack.push_back(ParsingMode::whitespace);
                 }
-                else if (tokenEquals(previous, current, "sources"))
+                else if (token == "sources")
                 {
                     m_parsing_mode_stack.back() = ParsingMode::sources;
                     m_parsing_mode_stack.push_back(ParsingMode::whitespace);
                 }
-                else if (tokenEquals(previous, current, "toolsets"))
-                {
-                    m_parsing_mode_stack.back() = ParsingMode::toolsets;
-                    m_parsing_mode_stack.push_back(ParsingMode::whitespace);
-                }
                 else if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::target_id)
                 {
-                    m_callbacks.onTargetStart(boost::string_view(previous, (current - previous)));
+                    m_callbacks.onTargetStart(token);
                     m_parsing_mode_stack.pop_back();
                     m_parsing_mode_stack.back() = ParsingMode::whitespace;
                 }
                 else
                 {
-                    m_parsing_mode_stack.back() = ParsingMode::whitespace;
+                    m_variable.assign(token.data(), token.size());
+                    m_append = false;
+                    m_parsing_mode_stack.back() = ParsingMode::assignment;
                 }
+                m_fragmented_data.clear();
             }
             break;
 
@@ -188,17 +218,14 @@ bool Nuime::BakefilePushParser::onData(boost::string_view data, bool eod)
             }
             if (current != end)
             {
-                if (*current == '=')
+                if (*current == ';')
                 {
+                    if (*(m_parsing_mode_stack.end() - 2) != ParsingMode::toolsets_value)
+                    {
+                        return fail();
+                    }
                     ++current;
-                    m_parsing_mode_stack.back() = ParsingMode::assignment;
-                    // TODO: should only enter that state if we are in toolsets mode
-                    m_parsing_mode_stack.push_back(ParsingMode::toolsets_value);
-                    m_parsing_mode_stack.push_back(ParsingMode::whitespace);
-                }
-                else if (*current == ';')
-                {
-                    ++current;
+                    m_variable.clear();
                     m_parsing_mode_stack.pop_back();
                     m_parsing_mode_stack.back() = ParsingMode::whitespace;
                 }
@@ -216,45 +243,42 @@ bool Nuime::BakefilePushParser::onData(boost::string_view data, bool eod)
                     }
                     ++current;
                 }
-                else if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::headers)
+                else if ((*(m_parsing_mode_stack.end() - 2) == ParsingMode::headers)
+                    || (*(m_parsing_mode_stack.end() - 2) == ParsingMode::sources))
                 {
                     m_parsing_mode_stack.back() = ParsingMode::filepath;
-                    previous = current;
-                }
-                else if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::sources)
-                {
-                    m_parsing_mode_stack.back() = ParsingMode::filepath;
-                    previous = current;
                 }
                 else if (*(m_parsing_mode_stack.end() - 2) == ParsingMode::toolsets_value)
                 {
                     m_parsing_mode_stack.back() = ParsingMode::toolset;
-                    previous = current;
                 }
                 else
                 {
                     m_parsing_mode_stack.back() = ParsingMode::identifier;
-                    previous = current;
                 }
             }
             break;
 
         default:
-            // TODO: error
-            break;
+            return false;
         }
     }
-    if ((current == end) && eod)
-    {
-        // TODO: check we are in correct state
-        return true;
-    }
-    return false;
+    return eod && (m_parsing_mode_stack.back() != ParsingMode::error) && m_variable.empty()
+        && m_fragmented_data.empty();
 }
 
-bool Nuime::BakefilePushParser::tokenEquals(const char* start, const char* end, const char* token) const
+boost::string_view Nuime::BakefilePushParser::readToken(const char*& current, const char* end,
+    bool (*isTokenChar)(char))
 {
-    // TODO: take m_fragmented_data into account
-    // TOOD: use something that doesn't allocate memory
-    return (std::string{start, end} == token);
+    const char* start = current;
+    while ((current < end) && isTokenChar(*current))
+    {
+        ++current;
+    }
+    if ((current == end) || !m_fragmented_data.empty())
+    {
+        m_fragmented_data.append(start, (current - start));
+        return m_fragmented_data;
+    }
+    return boost::string_view(start, (current - start));
 }

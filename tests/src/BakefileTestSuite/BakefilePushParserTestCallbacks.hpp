@@ -17,6 +17,7 @@ public:
     void onSource(boost::string_view path) override;
     void onTargetStart(boost::string_view id) override;
     void onToolset(boost::string_view value) override;
+    void onVariableAssignment(boost::string_view name, boost::string_view op, boost::string_view value) override;
 
     void exportToXML(const boost::filesystem::path& path) const;
 

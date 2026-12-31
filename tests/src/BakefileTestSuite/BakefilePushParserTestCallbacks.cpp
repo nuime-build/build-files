@@ -25,6 +25,12 @@ void BakefilePushParserTestCallbacks::onToolset(boost::string_view value)
     m_events.emplace_back("onToolset", value);
 }
 
+void BakefilePushParserTestCallbacks::onVariableAssignment(boost::string_view name, boost::string_view op,
+    boost::string_view value)
+{
+    m_events.emplace_back("onVariableAssignment", name.to_string() + " " + op.to_string() + " " + value.to_string());
+}
+
 void BakefilePushParserTestCallbacks::exportToXML(const boost::filesystem::path& path) const
 {
     Ishiko::XMLWriter xmlWriter;

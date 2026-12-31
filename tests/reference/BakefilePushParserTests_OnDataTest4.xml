@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<events>
+    <callback>
+        <name>onToolset</name>
+        <argument>vs2015</argument>
+    </callback>
+    <callback>
+        <name>onToolset</name>
+        <argument>gnu</argument>
+    </callback>
+    <callback>
+        <name>onToolset</name>
+        <argument>vs2022</argument>
+    </callback>
+    <callback>
+        <name>onTargetStart</name>
+        <argument>HelloWorld</argument>
+    </callback>
+    <callback>
+        <name>onVariableAssignment</name>
+        <argument>includedirs += ../../include/Nuime/BuildFiles</argument>
+    </callback>
+    <callback>
+        <name>onVariableAssignment</name>
+        <argument>libs = fmt</argument>
+    </callback>
+    <callback>
+        <name>onVariableAssignment</name>
+        <argument>libs += yaml-cpp boost_filesystem</argument>
+    </callback>
+    <callback>
+        <name>onSource</name>
+        <argument>src/main.cpp</argument>
+    </callback>
+</events>
