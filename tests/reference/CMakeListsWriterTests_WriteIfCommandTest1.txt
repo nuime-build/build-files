@@ -1,0 +1,8 @@
+if(WIN32)
+    list(APPEND CPP_SOURCE_FILES
+        src/windows.cpp
+    )
+endif()
+set(CPP_HEADER_FILES
+    include/my_library.hpp
+)
