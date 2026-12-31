@@ -43,6 +43,7 @@ program nuime_buildfiles_tests : NuimeBuildFiles, IshikoTestFramework
         ../../src/MSBuildTestSuite/MSBuildProjectFileTests.h
         ../../src/MSBuildTestSuite/MSBuildFiltersFileTests.h
         ../../src/NuimeTestSuite/NuimeBuildFileTests.hpp
+        ../../src/NuimeTestSuite/NuimeConditionTests.hpp
         ../../src/NuimeTestSuite/NuimeInputTests.hpp
         ../../src/NuimeTestSuite/NuimeInputGroupTests.hpp
         ../../src/NuimeTestSuite/NuimeLabelTests.hpp
@@ -74,6 +75,7 @@ program nuime_buildfiles_tests : NuimeBuildFiles, IshikoTestFramework
         ../../src/MSBuildTestSuite/MSBuildProjectFileTests.cpp
         ../../src/MSBuildTestSuite/MSBuildFiltersFileTests.cpp
         ../../src/NuimeTestSuite/NuimeBuildFileTests.cpp
+        ../../src/NuimeTestSuite/NuimeConditionTests.cpp
         ../../src/NuimeTestSuite/NuimeInputTests.cpp
         ../../src/NuimeTestSuite/NuimeInputGroupTests.cpp
         ../../src/NuimeTestSuite/NuimeLabelTests.cpp

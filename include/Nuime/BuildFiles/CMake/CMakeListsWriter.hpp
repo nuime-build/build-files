@@ -24,6 +24,10 @@ namespace Nuime
         void writeAddLibraryCommand(const std::string& library_name, const std::vector<std::string>& source_files);
         void writeBlankLine();
         void writeCMakeMinimumRequiredCommand(const std::string& version);
+        void writeEndIfCommand();
+        // Writes if(<condition>) and indents the commands that follow until the matching writeEndIfCommand().
+        void writeIfCommand(const std::string& condition);
+        void writeListAppendCommand(const std::string& variable_name, const std::vector<std::string>& values);
         void writeProjectCommand(const std::string& project_name, const std::vector<std::string>& languages);
         void writeSetCommand(const std::string& variable_name, const std::vector<std::string>& values);
         void writeSetTargetPropertiesCommand(const std::string& target_name, const std::string& property_name,
@@ -37,6 +41,7 @@ namespace Nuime
 
     private:
         Ishiko::TextFile m_output_file;
+        std::string m_indentation;
     };
 }
 

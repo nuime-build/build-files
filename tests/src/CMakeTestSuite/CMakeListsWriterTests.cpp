@@ -28,6 +28,8 @@ CMakeListsWriterTests::CMakeListsWriterTests(const Ishiko::TestNumber& number, c
     append<Ishiko::HeapAllocationErrorsTest>("writeSetCommand test 1", WriteSetCommandTest1);
     append<Ishiko::HeapAllocationErrorsTest>("writeSetCommand test 2", WriteSetCommandTest2);
     append<Ishiko::HeapAllocationErrorsTest>("writeStringSwitchCommand test 1", WriteStringSwitchCommandTest1);
+    append<Ishiko::HeapAllocationErrorsTest>("writeIfCommand test 1", WriteIfCommandTest1);
+    append<Ishiko::HeapAllocationErrorsTest>("writeListAppendCommand test 1", WriteListAppendCommandTest1);
     append<Ishiko::HeapAllocationErrorsTest>("writeBlankLine test 1", WriteBlankLineTest1);
 }
 
@@ -259,6 +261,43 @@ void CMakeListsWriterTests::WriteStringSwitchCommandTest1(Ishiko::Test& test)
 
     writer.writeStringSwitchCommand("NUIME_ARCH_TAG", "CMAKE_VS_PLATFORM_NAME",
         {{"x64", "-x64"}, {"Win32", "-x86"}});
+
+    writer.close();
+
+    ISHIKO_TEST_FAIL_IF_OUTPUT_AND_REFERENCE_FILES_NEQ(output_name);
+    ISHIKO_TEST_PASS();
+}
+
+void CMakeListsWriterTests::WriteIfCommandTest1(Ishiko::Test& test)
+{
+    const char* output_name = "CMakeListsWriterTests_WriteIfCommandTest1.txt";
+    const path output_path = test.context().getOutputPath(output_name);
+
+    Ishiko::Error error;
+    CMakeListsWriter writer(output_path, error);
+    ISHIKO_TEST_FAIL_IF(error);
+
+    writer.writeIfCommand("WIN32");
+    writer.writeListAppendCommand("CPP_SOURCE_FILES", {"src/windows.cpp"});
+    writer.writeEndIfCommand();
+    writer.writeSetCommand("CPP_HEADER_FILES", {"include/my_library.hpp"});
+
+    writer.close();
+
+    ISHIKO_TEST_FAIL_IF_OUTPUT_AND_REFERENCE_FILES_NEQ(output_name);
+    ISHIKO_TEST_PASS();
+}
+
+void CMakeListsWriterTests::WriteListAppendCommandTest1(Ishiko::Test& test)
+{
+    const char* output_name = "CMakeListsWriterTests_WriteListAppendCommandTest1.txt";
+    const path output_path = test.context().getOutputPath(output_name);
+
+    Ishiko::Error error;
+    CMakeListsWriter writer(output_path, error);
+    ISHIKO_TEST_FAIL_IF(error);
+
+    writer.writeListAppendCommand("CPP_SOURCE_FILES", {"src/main.cpp", "src/my_library.cpp"});
 
     writer.close();
 

@@ -62,6 +62,9 @@
     <ClInclude Include="..\..\src\NuimeTestSuite\NuimeBuildFileTests.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\NuimeTestSuite\NuimeConditionTests.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\NuimeTestSuite\NuimeInputTests.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -140,6 +143,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\NuimeTestSuite\NuimeBuildFileTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\NuimeTestSuite\NuimeConditionTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\NuimeTestSuite\NuimeInputTests.cpp">

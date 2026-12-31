@@ -1,0 +1,18 @@
+%YAML 1.2
+---
+nuime-version: "0.1"
+name: example
+targets:
+  - name: lib
+    input-groups:
+      - inputs:
+          - src/main.cpp
+      - conditions:
+          - axis: nuime:platform
+            values:
+              - windows
+        inputs:
+          - src/windows.cpp
+    output-groups:
+      - outputs:
+          - example

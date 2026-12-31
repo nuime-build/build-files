@@ -26,6 +26,8 @@ private:
     static void WriteSetCommandTest1(Ishiko::Test& test);
     static void WriteSetCommandTest2(Ishiko::Test& test);
     static void WriteStringSwitchCommandTest1(Ishiko::Test& test);
+    static void WriteIfCommandTest1(Ishiko::Test& test);
+    static void WriteListAppendCommandTest1(Ishiko::Test& test);
     static void WriteBlankLineTest1(Ishiko::Test& test);
 };
 

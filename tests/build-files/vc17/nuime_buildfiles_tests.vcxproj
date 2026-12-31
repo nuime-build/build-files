@@ -176,6 +176,7 @@
     <ClCompile Include="..\..\src\MSBuildTestSuite\MSBuildProjectFileTests.cpp" />
     <ClCompile Include="..\..\src\MSBuildTestSuite\MSBuildFiltersFileTests.cpp" />
     <ClCompile Include="..\..\src\NuimeTestSuite\NuimeBuildFileTests.cpp" />
+    <ClCompile Include="..\..\src\NuimeTestSuite\NuimeConditionTests.cpp" />
     <ClCompile Include="..\..\src\NuimeTestSuite\NuimeInputTests.cpp" />
     <ClCompile Include="..\..\src\NuimeTestSuite\NuimeInputGroupTests.cpp" />
     <ClCompile Include="..\..\src\NuimeTestSuite\NuimeLabelTests.cpp" />
@@ -203,6 +204,7 @@
     <ClInclude Include="..\..\src\MSBuildTestSuite\MSBuildProjectFileTests.h" />
     <ClInclude Include="..\..\src\MSBuildTestSuite\MSBuildFiltersFileTests.h" />
     <ClInclude Include="..\..\src\NuimeTestSuite\NuimeBuildFileTests.hpp" />
+    <ClInclude Include="..\..\src\NuimeTestSuite\NuimeConditionTests.hpp" />
     <ClInclude Include="..\..\src\NuimeTestSuite\NuimeInputTests.hpp" />
     <ClInclude Include="..\..\src\NuimeTestSuite\NuimeInputGroupTests.hpp" />
     <ClInclude Include="..\..\src\NuimeTestSuite\NuimeLabelTests.hpp" />

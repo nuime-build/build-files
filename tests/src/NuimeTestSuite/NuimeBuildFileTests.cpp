@@ -18,6 +18,7 @@ NuimeBuildFileTests::NuimeBuildFileTests(const Ishiko::TestNumber& number, const
     append<Ishiko::HeapAllocationErrorsTest>("load test 4", LoadTest4);
     append<Ishiko::HeapAllocationErrorsTest>("load test 5", LoadTest5);
     append<Ishiko::HeapAllocationErrorsTest>("load test 6", LoadTest6);
+    append<Ishiko::HeapAllocationErrorsTest>("load test 7", LoadTest7);
 }
 
 void NuimeBuildFileTests::ConstructorTest1(Ishiko::Test& test)
@@ -180,5 +181,29 @@ void NuimeBuildFileTests::LoadTest6(Ishiko::Test& test)
     ISHIKO_TEST_FAIL_IF_NEQ(dependency.url(),
         "https://github.com/ishiko-cpp/base-platform/build-files/nuime/ishiko_baseplatform.nuime");
     ISHIKO_TEST_FAIL_IF_NEQ(dependency.targetName(), "lib");
+    ISHIKO_TEST_PASS();
+}
+
+void NuimeBuildFileTests::LoadTest7(Ishiko::Test& test)
+{
+    boost::filesystem::path input_path = test.context().getDataPath("minimal_with_condition.nuime");
+
+    NuimeBuildFile build_file;
+
+    Ishiko::Error error;
+    build_file.load(input_path, error);
+
+    ISHIKO_TEST_FAIL_IF(error);
+    ISHIKO_TEST_FAIL_IF_NEQ(build_file.recipes().size(), 1);
+    const std::vector<NuimeInputGroup>& input_groups = build_file.recipes()[0].inputGroups();
+    ISHIKO_TEST_FAIL_IF_NEQ(input_groups.size(), 2);
+    ISHIKO_TEST_FAIL_IF_NEQ(input_groups[0].conditions().size(), 0);
+    ISHIKO_TEST_FAIL_IF_NEQ(input_groups[1].conditions().size(), 1);
+    const NuimeCondition& condition = input_groups[1].conditions()[0];
+    ISHIKO_TEST_FAIL_IF_NEQ(condition.axis(), "nuime:platform");
+    ISHIKO_TEST_FAIL_IF_NEQ(condition.values().size(), 1);
+    ISHIKO_TEST_FAIL_IF_NEQ(condition.values()[0], "windows");
+    ISHIKO_TEST_FAIL_IF_NEQ(input_groups[1].inputs().size(), 1);
+    ISHIKO_TEST_FAIL_IF_NEQ(input_groups[1].inputs()[0].asString(), "src/windows.cpp");
     ISHIKO_TEST_PASS();
 }

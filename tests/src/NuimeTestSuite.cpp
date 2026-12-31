@@ -3,6 +3,7 @@
 
 #include "NuimeTestSuite.hpp"
 #include "NuimeTestSuite/NuimeBuildFileTests.hpp"
+#include "NuimeTestSuite/NuimeConditionTests.hpp"
 #include "NuimeTestSuite/NuimeInputTests.hpp"
 #include "NuimeTestSuite/NuimeInputGroupTests.hpp"
 #include "NuimeTestSuite/NuimeLabelTests.hpp"
@@ -21,6 +22,7 @@ NuimeTestSuite::NuimeTestSuite(const Ishiko::TestNumber& number, const Ishiko::T
     append<NuimePropertyTests>();
     append<NuimePropertySetTests>();
     append<NuimeStructuredFilenameTests>();
+    append<NuimeConditionTests>();
     append<NuimeInputTests>();
     append<NuimeInputGroupTests>();
     append<NuimeOutputTests>();

@@ -93,6 +93,15 @@ void NuimeBuildFile::load(const boost::filesystem::path& path, Ishiko::Error& er
                 {
                     input_group.setBase(group_node["base"].as<std::string>());
                 }
+                for (const auto& condition_node : group_node["conditions"])
+                {
+                    NuimeCondition condition(condition_node["axis"].as<std::string>());
+                    for (const auto& value : condition_node["values"])
+                    {
+                        condition.addValue(value.as<std::string>());
+                    }
+                    input_group.addCondition(condition);
+                }
                 for (const auto& input : group_node["inputs"])
                 {
                     input_group.addInput(NuimeInput(input.as<std::string>()));
